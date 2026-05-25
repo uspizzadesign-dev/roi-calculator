@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ROI Calculator">
+<title>ROI Calculator</title>
+<style>
+
+:root{
+  --theme:var(--theme);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f0f0;color:#1a1a1a;padding-bottom:60px;}
+.topbar{background:var(--theme);color:white;padding:14px 16px 10px;position:sticky;top:0;z-index:100;}
+.topbar h1{font-size:17px;font-weight:700;letter-spacing:-0.3px;}
+.topbar .sub{font-size:11px;opacity:0.8;margin-top:1px;}
+.brand-scroll{display:flex;gap:6px;overflow-x:auto;padding:10px 16px 6px;background:var(--theme);-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.brand-scroll::-webkit-scrollbar{display:none;}
+.brand-tab{display:flex;align-items:center;gap:4px;padding:6px 10px 6px 12px;border-radius:20px;border:1.5px solid rgba(255,255,255,0.4);font-size:13px;cursor:pointer;background:transparent;color:rgba(255,255,255,0.8);font-weight:500;white-space:nowrap;flex-shrink:0;}
+.brand-tab.active{background:white;color:var(--theme);border-color:white;}
+.brand-tab-del{background:none;border:none;cursor:pointer;font-size:12px;padding:0 2px;line-height:1;opacity:0.7;}
+.brand-tab.active .brand-tab-del{color:var(--theme);}
+.brand-tab:not(.active) .brand-tab-del{color:rgba(255,255,255,0.7);}
+.brand-name-input{background:none;border:none;font-size:13px;font-weight:500;cursor:pointer;color:inherit;padding:0;max-width:80px;}
+.brand-name-input:focus{outline:none;border-bottom:1px solid currentColor;cursor:text;}
+.add-brand-btn{padding:6px 12px;border-radius:20px;border:1.5px dashed rgba(255,255,255,0.5);font-size:13px;cursor:pointer;background:transparent;color:rgba(255,255,255,0.7);white-space:nowrap;flex-shrink:0;}
+.add-brand-btn:active{background:rgba(255,255,255,0.15);}
+.content{padding:12px 16px;}
+.section{background:white;border:1px solid #e8e8e8;border-radius:12px;padding:14px 16px;margin-bottom:12px;}
+.section-title{font-size:11px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;}
+.row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #f0f0f0;}
+.row:last-child{border-bottom:none;}
+.row-label{flex:1;font-size:14px;color:#333;}
+.row-input{width:120px;text-align:right;font-size:14px;border:1px solid #e0e0e0;border-radius:8px;padding:5px 8px;background:#fafafa;color:#1a1a1a;-webkit-appearance:none;}
+.row-input:focus{outline:none;border-color:var(--theme);background:#fff;}
+.row-type{font-size:12px;color:#aaa;width:50px;text-align:right;}
+.icon-btn{background:none;border:none;cursor:pointer;color:#ccc;font-size:17px;padding:3px;border-radius:6px;}
+.icon-btn:active{color:var(--theme);background:#FCEBEB;}
+.add-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.add-row input{flex:1;min-width:80px;font-size:14px;border:1px solid #e0e0e0;border-radius:8px;padding:7px 10px;background:#fafafa;color:#1a1a1a;-webkit-appearance:none;}
+.add-row input:focus{outline:none;border-color:var(--theme);}
+.red-btn{background:var(--theme);color:white;border:none;border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer;font-weight:600;white-space:nowrap;}
+.red-btn:active{background:#A32D2D;}
+.outline-btn{background:transparent;color:var(--theme);border:1px solid var(--theme);border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer;font-weight:600;white-space:nowrap;}
+.outline-btn:active{background:#FCEBEB;}
+.ver-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px;overflow-x:auto;padding-bottom:2px;}
+.ver-tab{display:flex;align-items:center;gap:4px;padding:5px 6px 5px 11px;border-radius:8px;border:1px solid #e0e0e0;font-size:13px;cursor:pointer;background:#f5f5f5;color:#666;font-weight:500;white-space:nowrap;}
+.ver-tab.active{background:#1a1a1a;color:white;border-color:#1a1a1a;}
+.ver-tab-del{background:none;border:none;cursor:pointer;font-size:13px;padding:0 3px;line-height:1;}
+.ver-tab.active .ver-tab-del{color:rgba(255,255,255,0.6);}
+.ver-tab:not(.active) .ver-tab-del{color:#ccc;}
+.ver-name-input{background:none;border:none;font-size:13px;font-weight:500;cursor:pointer;color:inherit;padding:0;width:55px;}
+.ver-name-input:focus{outline:none;border-bottom:1px solid currentColor;cursor:text;}
+.add-ver-btn{padding:5px 11px;border-radius:8px;border:1.5px dashed #ccc;font-size:13px;cursor:pointer;background:transparent;color:#999;white-space:nowrap;}
+.add-ver-btn:active{border-color:var(--theme);color:var(--theme);}
+.results-table{width:100%;border-collapse:collapse;font-size:13px;}
+.results-table th{padding:6px 7px;text-align:right;font-weight:700;font-size:11px;color:#999;border-bottom:1px solid #e8e8e8;white-space:nowrap;}
+.results-table th:first-child{text-align:left;}
+.results-table td{padding:7px 7px;text-align:right;border-bottom:1px solid #f5f5f5;color:#1a1a1a;font-size:12px;white-space:nowrap;}
+.results-table td:first-child{text-align:left;color:#888;white-space:normal;font-size:12px;}
+.results-table tr.subtotal td{background:#fafafa;}
+.results-table tr.total td{font-weight:700;background:#f0f0f0;color:#1a1a1a;}
+.results-table tr.roi td{font-weight:700;color:#27500A;background:#EAF3DE;}
+.results-table tr.roi td:first-child{color:#3B6D11;}
+.results-table tr.myr-conv td{font-weight:500;color:#0C447C;background:#E6F1FB;font-size:12px;}
+.results-table tr.myr-conv td:first-child{color:#185FA5;}
+.cup-input{
+width:58px;
+text-align:center;
+font-size:12px;
+font-weight:600;
+border:1px solid #d8d8d8;
+border-radius:6px;
+padding:3px 4px;
+background:#f7f7f7;
+color:#333;
+-webkit-appearance:none;
+}
+.cup-input:focus{outline:none;border-color:var(--theme);}
+.col-x{background:none;border:none;cursor:pointer;color:#bbb;font-size:11px;padding:1px 3px;border-radius:3px;}
+.results-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;}
+.dec-toggle{display:flex;align-items:center;gap:5px;font-size:13px;color:#666;}
+.dec-btn{width:24px;height:24px;border:1px solid #ddd;border-radius:6px;background:#f5f5f5;color:#333;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.dec-btn:active{background:#FCEBEB;color:var(--theme);}
+select.currency-select{font-size:13px;border:1px solid #e0e0e0;border-radius:8px;padding:5px 8px;background:#fafafa;color:#1a1a1a;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:26px;cursor:pointer;}
+select.currency-select:focus{outline:none;border-color:var(--theme);}
+.rate-badge{font-size:11px;color:#888;background:#f5f5f5;border-radius:6px;padding:3px 8px;white-space:nowrap;}
+.rate-badge.live{color:#27500A;background:#EAF3DE;}
+.convert-toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:#333;margin-top:8px;}
+.toggle-switch{position:relative;width:40px;height:22px;cursor:pointer;}
+.toggle-switch input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:#ddd;border-radius:11px;transition:0.2s;}
+.toggle-slider:before{content:'';position:absolute;height:16px;width:16px;left:3px;top:3px;background:white;border-radius:50%;transition:0.2s;}
+.toggle-switch input:checked+.toggle-slider{background:var(--theme);}
+.toggle-switch input:checked+.toggle-slider:before{transform:translateX(18px);}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;align-items:flex-end;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal{background:white;border-radius:16px 16px 0 0;padding:20px 20px 36px;width:100%;max-width:480px;}
+.modal h3{font-size:16px;font-weight:700;margin-bottom:16px;}
+.modal input{width:100%;font-size:15px;border:1px solid #e0e0e0;border-radius:8px;padding:10px 12px;background:#fafafa;color:#1a1a1a;-webkit-appearance:none;margin-bottom:12px;}
+.modal input:focus{outline:none;border-color:var(--theme);}
+.modal-btns{display:flex;gap:8px;}
+.modal-btns button{flex:1;}
+
+.icon-upload-btn{
+width:34px;
+height:34px;
+display:flex;
+align-items:center;
+justify-content:center;
+border-radius:10px;
+background:rgba(255,255,255,0.18);
+color:white;
+font-size:16px;
+cursor:pointer;
+backdrop-filter:blur(4px);
+}
+.icon-upload-btn:active{
+transform:scale(0.96);
+}
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div id="topLogoWrap" style="display:none;">
+        <img id="topLogo" style="height:42px;max-width:140px;object-fit:contain;">
+      </div>
+
+      <div>
+        <h1>ROI Calculator</h1>
+        <div class="sub">Tap any value to edit</div>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px;">
+      <label class="icon-upload-btn">
+        ⬆
+        <input type="file" id="logoUpload" accept="image/*" style="display:none;" onchange="uploadLogo(event)">
+      </label>
+
+      <input type="color" id="themePicker" value="#CC3322" onchange="changeTheme(this.value)"
+        style="width:34px;height:34px;border:none;background:none;cursor:pointer;border-radius:10px;overflow:hidden;">
+
+      <span id="rateBadge" class="rate-badge">Rates: offline</span>
+    </div>
+
+  
+<div id="convertToggleRow" class="convert-toggle" style="margin-top:10px;">
+  <label class="toggle-switch">
+    <input type="checkbox" id="showMyrConvert" onchange="saveMyrToggle();recalc()">
+    <span class="toggle-slider"></span>
+  </label>
+
+  <span>Show MYR conversion</span>
+
+  <span id="convRateLabel" style="font-size:12px;color:rgba(255,255,255,0.75);"></span>
+</div>
+
+</div>
+<div class="brand-scroll" id="brandTabs"></div>
+
+<div class="content">
+
+  <div class="section">
+    <div class="toolbar">
+      <div class="section-title" style="margin-bottom:0;">Settings</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <select class="currency-select" id="currencySelect" onchange="onCurrencyChange()">
+          <option value="MYR">🇲🇾 MYR</option>
+          <option value="SGD">🇸🇬 SGD</option>
+          <option value="USD">🇺🇸 USD</option>
+          <option value="EUR">🇪🇺 EUR</option>
+          <option value="IDR">🇮🇩 IDR</option>
+          <option value="CNY">🇨🇳 CNY</option>
+          <option value="GBP">🇬🇧 GBP</option>
+          <option value="AUD">🇦🇺 AUD</option>
+          <option value="JPY">🇯🇵 JPY</option>
+          <option value="THB">🇹🇭 THB</option>
+        </select>
+        <div class="dec-toggle">
+          <span>Dec:</span>
+          <button class="dec-btn" onclick="changeDecimals(-1)">−</button>
+          <span style="font-weight:700;min-width:14px;text-align:center;" id="decVal">2</span>
+          <button class="dec-btn" onclick="changeDecimals(1)">+</button>
+        </div>
+      </div>
+    </div>
+    
+
+
+<div id="convertToggleRow" style="display:none;" class="convert-toggle">
+      <label class="toggle-switch">
+        <input type="checkbox" id="showMyrConvert" onchange="recalc()">
+        <span class="toggle-slider"></span>
+      </label>
+      <span>Show MYR conversion in results</span>
+      <span id="convRateLabel" style="font-size:12px;color:#aaa;"></span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Revenue — <span id="activeBrandLabel" style="color:var(--theme);font-style:normal;"></span></div>
+    <div class="row">
+      <span class="row-label">Price per cup</span>
+      <input class="row-input" type="number" id="pricePerCup" value="3.50" step="0.10" inputmode="decimal" onchange="saveBrandField('pricePerCup',this.value);recalc()">
+      <span class="row-type" id="currLabel">MYR</span>
+    </div>
+    <div class="row">
+      <span class="row-label">Raw material cost</span>
+      <input class="row-input" type="number" id="rawMaterial" value="35" step="1" inputmode="decimal" onchange="saveBrandField('rawMaterial',this.value);recalc()">
+      <span class="row-type">% of rev</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title" style="margin-bottom:8px;">Machine versions</div>
+    <div class="ver-tabs" id="versionTabs"></div>
+    <div class="row">
+      <span class="row-label">Initial investment</span>
+      <input class="row-input" type="number" id="initialInvestment" step="100" inputmode="decimal" onchange="saveInvestment()">
+      <span class="row-type" id="currLabel2">MYR</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Monthly costs</div>
+    <div id="monthlyCosts"></div>
+    <div class="add-row">
+      <input type="text" id="newCostLabel" placeholder="e.g. Tax, Staff">
+      <input type="number" id="newCostValue" placeholder="Amount" style="max-width:100px;flex:none;" inputmode="decimal">
+      <button class="red-btn" onclick="addCost()">+ Add</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+      <div class="section-title" style="margin-bottom:0;">Results</div>
+      <button class="red-btn" onclick="addScenario()">+ Column</button>
+    </div>
+    <div class="results-wrap">
+      <table class="results-table">
+        <thead id="resultsHead"></thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<div class="modal-overlay" id="newBrandModal">
+  <div class="modal">
+    <h3>New brand</h3>
+    <input type="text" id="newBrandName" placeholder="Brand name (e.g. ACoffee)" maxlength="20">
+    <div class="modal-btns">
+      <button class="outline-btn" onclick="closeModal()">Cancel</button>
+      <button class="red-btn" onclick="confirmNewBrand()">Create</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CURRENCIES = {
+  MYR:{symbol:'RM',name:'Malaysian Ringgit'},
+  SGD:{symbol:'S$',name:'Singapore Dollar'},
+  USD:{symbol:'$',name:'US Dollar'},
+  EUR:{symbol:'€',name:'Euro'},
+  IDR:{symbol:'Rp',name:'Indonesian Rupiah'},
+  CNY:{symbol:'¥',name:'Chinese Yuan'},
+  GBP:{symbol:'£',name:'British Pound'},
+  AUD:{symbol:'A$',name:'Australian Dollar'},
+  JPY:{symbol:'¥',name:'Japanese Yen'},
+  THB:{symbol:'฿',name:'Thai Baht'}
+};
+
+const FALLBACK_TO_MYR = {MYR:1,SGD:3.45,USD:4.70,EUR:5.10,IDR:0.00030,CNY:0.65,GBP:5.95,AUD:3.05,JPY:0.031,THB:0.133};
+
+let liveRates = {};
+let ratesLoaded = false;
+
+let decimals = 2;
+let activeBrandId = 1;
+let nextBrandId = 2;
+
+let brands = [
+  {
+    id:1, name:'XCoffee', currency:'MYR', showMyrConvert:false,
+    pricePerCup:3.50, rawMaterial:35,
+    activeVersionId:1, nextVersionId:3,
+    versions:[{id:1,name:'V2',investment:23700},{id:2,name:'V3',investment:26700}],
+    nextCostId:3,
+    monthlyCosts:[{id:1,label:'Rental & utilities',value:300},{id:2,label:'Monthly subscription',value:180}],
+    scenarios:[30,50,100,150]
+  }
+];
+
+function activeBrand(){return brands.find(b=>b.id===activeBrandId);}
+function activeVer(b){return b.versions.find(v=>v.id===b.activeVersionId);}
+
+async function fetchRates(){
+  try{
+    const resp = await fetch('https://api.frankfurter.app/latest?from=MYR&to=SGD,USD,EUR,IDR,CNY,GBP,AUD,JPY,THB');
+    if(!resp.ok) throw new Error();
+    const data = await resp.json();
+    liveRates = {MYR:1};
+    Object.entries(data.rates).forEach(([k,v])=>{liveRates[k]=1/v;});
+    ratesLoaded = true;
+    document.getElementById('rateBadge').textContent = 'Rates: live';
+    document.getElementById('rateBadge').className = 'rate-badge live';
+  } catch(e){
+    ratesLoaded = false;
+    document.getElementById('rateBadge').textContent = 'Rates: offline';
+  }
+  recalc();
+}
+
+function getRateToMYR(currency){
+  if(ratesLoaded && liveRates[currency]) return liveRates[currency];
+  return FALLBACK_TO_MYR[currency]||1;
+}
+
+function toMYR(amount, currency){ return amount * getRateToMYR(currency); }
+
+function fmt(n, currency){
+  const sym = CURRENCIES[currency]?.symbol || currency;
+  if(currency==='IDR'||currency==='JPY') return sym+' '+Math.round(n).toLocaleString();
+  return sym+' '+n.toFixed(decimals).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+}
+function fmtMYR(n){return 'RM '+n.toFixed(decimals).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+
+function renderBrandTabs(){
+  const wrap = document.getElementById('brandTabs');
+  wrap.innerHTML='';
+  brands.forEach(b=>{
+    const tab = document.createElement('div');
+    tab.className='brand-tab'+(b.id===activeBrandId?' active':'');
+    tab.innerHTML=`
+      <input class="brand-name-input" value="${b.name}" title="Tap to rename"
+        onchange="renameBrand(${b.id},this.value)">
+      ${brands.length>1?`<button class="brand-tab-del" onclick="event.stopPropagation();deleteBrand(${b.id})">✕</button>`:''}
+    `;
+    tab.addEventListener('click',e=>{
+      if(e.target.classList.contains('brand-tab-del')||e.target.classList.contains('brand-name-input'))return;
+      switchBrand(b.id);
+    });
+    wrap.appendChild(tab);
+  });
+  const addBtn=document.createElement('button');
+  addBtn.className='add-brand-btn';
+  addBtn.textContent='+ New brand';
+  addBtn.onclick=openNewBrandModal;
+  wrap.appendChild(addBtn);
+}
+
+function switchBrand(id){
+  activeBrandId=id;
+  loadBrandUI();
+  renderBrandTabs();
+  renderVerTabs();
+  renderCosts();
+  recalc();
+}
+
+function renameBrand(id,name){
+  const b=brands.find(b=>b.id===id);
+  if(b&&name.trim()){b.name=name.trim();renderBrandTabs();}
+}
+
+function openNewBrandModal(){document.getElementById('newBrandModal').classList.add('show');document.getElementById('newBrandName').focus();}
+function closeModal(){document.getElementById('newBrandModal').classList.remove('show');document.getElementById('newBrandName').value='';}
+
+function confirmNewBrand(){
+  const name=document.getElementById('newBrandName').value.trim();
+  if(!name)return;
+  const newBrand={
+    id:nextBrandId++, name, currency:'MYR', showMyrConvert:false,
+    pricePerCup:3.50, rawMaterial:35,
+    activeVersionId:1, nextVersionId:2,
+    versions:[{id:1,name:'V1',investment:20000}],
+    nextCostId:2,
+    monthlyCosts:[{id:1,label:'Rental & utilities',value:300}],
+    scenarios:[30,50,100,150]
+  };
+  brands.push(newBrand);
+  closeModal();
+  switchBrand(newBrand.id);
+}
+
+function deleteBrand(id){
+  if(brands.length<=1)return;
+  brands=brands.filter(b=>b.id!==id);
+  if(activeBrandId===id)activeBrandId=brands[0].id;
+  switchBrand(activeBrandId);
+}
+
+function loadBrandUI(){
+  const b=activeBrand();
+  document.getElementById('activeBrandLabel').textContent=b.name;
+  document.getElementById('pricePerCup').value=b.pricePerCup;
+  document.getElementById('rawMaterial').value=b.rawMaterial;
+  document.getElementById('currencySelect').value=b.currency;
+
+  const toggle=document.getElementById('showMyrConvert');
+  if(toggle) toggle.checked=b.showMyrConvert || false;
+  document.getElementById('showMyrConvert').checked=b.showMyrConvert;
+  updateCurrencyLabels();
+}
+
+function saveBrandField(field,val){
+  const b=activeBrand();
+  if(b) b[field]=parseFloat(val)||0;
+}
+
+function onCurrencyChange(){
+  const b=activeBrand();
+
+  if(b){
+    b.currency=document.getElementById('currencySelect').value;
+
+    updateCurrencyLabels();
+
+    // rerender UI sections
+    renderVerTabs();
+    renderCosts();
+
+    recalc();
+  }
+}
+
+
+function saveMyrToggle(){
+  const b = activeBrand();
+  if(!b) return;
+
+  b.showMyrConvert = document.getElementById('showMyrConvert').checked;
+}
+
+function updateCurrencyLabels(){
+  const b=activeBrand();
+  const cur=b?b.currency:'MYR';
+  document.getElementById('currLabel').textContent=cur;
+  document.getElementById('currLabel2').textContent=cur;
+  const toggleRow=document.getElementById('convertToggleRow');
+
+  if(toggleRow){
+    toggleRow.style.display=cur==='MYR'?'none':'flex';
+  }
+}
+
+function renderVerTabs(){
+  const b=activeBrand();
+  const wrap=document.getElementById('versionTabs');
+  wrap.innerHTML='';
+  b.versions.forEach(v=>{
+    const tab=document.createElement('div');
+    tab.className='ver-tab'+(v.id===b.activeVersionId?' active':'');
+    tab.innerHTML=`
+      <input class="ver-name-input" value="${v.name}" title="Rename" onchange="renameVer(${v.id},this.value)">
+      <span style="font-size:11px;opacity:0.7;margin-right:2px;">${CURRENCIES[b.currency]?.symbol||b.currency}${v.investment.toLocaleString()}</span>
+      ${b.versions.length>1?`<button class="ver-tab-del" onclick="event.stopPropagation();deleteVer(${v.id})">✕</button>`:''}
+    `;
+    tab.addEventListener('click',e=>{
+      if(e.target.classList.contains('ver-tab-del')||e.target.classList.contains('ver-name-input'))return;
+      switchVer(v.id);
+    });
+    wrap.appendChild(tab);
+  });
+  const addBtn=document.createElement('button');
+  addBtn.className='add-ver-btn';
+  addBtn.textContent='+ Version';
+  addBtn.onclick=addVer;
+  wrap.appendChild(addBtn);
+  const av=activeVer(b);
+  document.getElementById('initialInvestment').value=av?av.investment:0;
+}
+
+function switchVer(id){
+  const b=activeBrand();
+  b.activeVersionId=id;
+  const v=activeVer(b);
+  document.getElementById('initialInvestment').value=v?v.investment:0;
+  renderVerTabs();
+  recalc();
+}
+
+function renameVer(id,name){
+  const b=activeBrand();
+  const v=b.versions.find(v=>v.id===id);
+  if(v&&name.trim()){v.name=name.trim();renderVerTabs();recalc();}
+}
+
+function addVer(){
+  const b=activeBrand();
+  const last=b.versions[b.versions.length-1];
+  b.versions.push({id:b.nextVersionId++,name:'V'+(b.versions.length+1),investment:last?last.investment+3000:20000});
+  switchVer(b.versions[b.versions.length-1].id);
+}
+
+function deleteVer(id){
+  const b=activeBrand();
+  if(b.versions.length<=1)return;
+  b.versions=b.versions.filter(v=>v.id!==id);
+  if(b.activeVersionId===id)b.activeVersionId=b.versions[0].id;
+  switchVer(b.activeVersionId);
+}
+
+function saveInvestment(){
+  const b=activeBrand();
+  const v=activeVer(b);
+  if(v){v.investment=parseFloat(document.getElementById('initialInvestment').value)||0;renderVerTabs();recalc();}
+}
+
+function renderCosts(){
+  const b=activeBrand();
+  const container=document.getElementById('monthlyCosts');
+  container.innerHTML='';
+  b.monthlyCosts.forEach(cost=>{
+    const row=document.createElement('div');
+    row.className='row';
+    row.innerHTML=`
+      <span class="row-label">${cost.label} (${b.currency})</span>
+      <input class="row-input" type="number" value="${cost.value}" step="10" inputmode="decimal" oninput="updateCost(${cost.id},this.value)">
+      <button class="icon-btn" onclick="deleteCost(${cost.id})">🗑</button>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function updateCost(id,val){
+  const b=activeBrand();
+  const c=b.monthlyCosts.find(c=>c.id===id);
+  if(c){c.value=parseFloat(val)||0;recalc();}
+}
+
+function deleteCost(id){
+  const b=activeBrand();
+  b.monthlyCosts=b.monthlyCosts.filter(c=>c.id!==id);
+  renderCosts();recalc();
+}
+
+function addCost(){
+  const b=activeBrand();
+  const label=document.getElementById('newCostLabel').value.trim();
+  const value=parseFloat(document.getElementById('newCostValue').value)||0;
+  if(!label){document.getElementById('newCostLabel').focus();return;}
+  b.monthlyCosts.push({id:b.nextCostId++,label,value});
+  document.getElementById('newCostLabel').value='';
+  document.getElementById('newCostValue').value='';
+  renderCosts();recalc();
+}
+
+function addScenario(){
+  const b=activeBrand();
+  const last=Math.max(...b.scenarios,0);
+
+  b.scenarios.push(last+50);
+
+  // auto sort
+  b.scenarios.sort((a,b)=>a-b);
+
+  recalc();
+}
+
+function removeScenario(idx){
+  const b=activeBrand();
+  if(b.scenarios.length<=1)return;
+  b.scenarios.splice(idx,1);
+  recalc();
+}
+
+function updateScenario(idx,val){
+  const b=activeBrand();
+  b.scenarios[idx]=parseFloat(val)||0;
+
+  // auto sort smallest -> largest
+  b.scenarios.sort((a,b)=>a-b);
+
+  recalc();
+}
+
+function changeDecimals(delta){
+  decimals=Math.max(0,Math.min(3,decimals+delta));
+  document.getElementById('decVal').textContent=decimals;
+  recalc();
+}
+
+function recalc(){
+  const b=activeBrand();
+  if(!b)return;
+  const cur=b.currency;
+  const price=parseFloat(document.getElementById('pricePerCup').value)||0;
+  const rawPct=(parseFloat(document.getElementById('rawMaterial').value)||0)/100;
+  const investment=parseFloat(document.getElementById('initialInvestment').value)||0;
+  const totalFixed=b.monthlyCosts.reduce((s,c)=>s+(parseFloat(c.value)||0),0);
+  const showConvert=cur!=='MYR'&&document.getElementById('showMyrConvert').checked;
+  const rateToMYR=getRateToMYR(cur);
+
+  if(cur!=='MYR'){
+    const rateLabel=document.getElementById('convRateLabel');
+    rateLabel.textContent=`1 ${cur} = RM ${rateToMYR.toFixed(4)}${ratesLoaded?'':' (est.)'}`;
+  }
+
+  const revenues=b.scenarios.map(d=>price*d*30);
+  const rawCosts=revenues.map(r=>r*rawPct);
+  const netProfits=revenues.map((r,i)=>r-rawCosts[i]-totalFixed);
+  const rois=netProfits.map(p=>p>0?investment/p:null);
+
+  const thead=document.getElementById('resultsHead');
+  thead.innerHTML='';
+  const htr=document.createElement('tr');
+  htr.innerHTML='<th style="width:30%;text-align:left;">Item</th>';
+  b.scenarios.forEach((cups,i)=>{
+    htr.innerHTML+=`<th><div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
+      ${b.scenarios.length>1?`<button class="col-x" onclick="removeScenario(${i})">✕</button>`:'<span></span>'}
+      <input class="cup-input" type="number" value="${cups}" min="1" step="1" inputmode="numeric" onchange="updateScenario(${i},this.value)">
+      <span style="font-size:10px;color:#aaa;font-weight:400;">cups/day</span>
+    </div></th>`;
+  });
+  thead.appendChild(htr);
+
+  const tbody=document.getElementById('resultsBody');
+  tbody.innerHTML='';
+
+  const addRow=(label,vals,cls,format)=>{
+    const tr=document.createElement('tr');
+    if(cls)tr.className=cls;
+    tr.innerHTML=`<td>${label}</td>`+vals.map(v=>`<td>${v===null?'<span style="color:#ccc">—</span>':format(v)}</td>`).join('');
+    tbody.appendChild(tr);
+  };
+
+  addRow('Monthly cups',b.scenarios.map(d=>d*30),'',v=>Math.round(v).toLocaleString());
+  addRow('Monthly revenue',revenues,'',v=>fmt(v,cur));
+  addRow('Raw material cost',rawCosts,'subtotal',v=>fmt(v,cur));
+  b.monthlyCosts.forEach(c=>addRow(c.label,b.scenarios.map(()=>c.value),'',v=>fmt(v,cur)));
+  addRow('Total costs / month',b.scenarios.map((_,i)=>rawCosts[i]+totalFixed),'total',v=>fmt(v,cur));
+  addRow('Net profit / month',netProfits,'total',v=>fmt(v,cur));
+  addRow('ROI payback (months)',rois,'roi',v=>v.toFixed(decimals)+' mo');
+
+  if(showConvert){
+    addRow('Monthly revenue (MYR ≈)', revenues.map(v=>v*rateToMYR), 'myr-conv', v=>fmtMYR(v));
+
+    addRow('Net profit (MYR ≈)', 
+      netProfits.map(p=>p*rateToMYR),
+      'myr-conv',
+      v=>fmtMYR(v)
+    );
+
+    addRow('Investment (MYR ≈)', 
+      b.scenarios.map(()=>investment*rateToMYR),
+      'myr-conv',
+      v=>fmtMYR(v)
+    );
+  }
+}
+
+
+function changeTheme(color){
+  document.documentElement.style.setProperty('--theme', color);
+  localStorage.setItem('themeColor', color);
+}
+
+function uploadLogo(event){
+  const file = event.target.files[0];
+  if(!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = function(e){
+    const img = document.getElementById('topLogo');
+    const wrap = document.getElementById('topLogoWrap');
+
+    img.src = e.target.result;
+    wrap.style.display = 'block';
+
+    localStorage.setItem('uploadedLogo', e.target.result);
+  };
+
+  reader.readAsDataURL(file);
+}
+
+function loadSavedBranding(){
+  const savedTheme = localStorage.getItem('themeColor');
+  const savedLogo = localStorage.getItem('uploadedLogo');
+
+  if(savedTheme){
+    document.documentElement.style.setProperty('--theme', savedTheme);
+    document.getElementById('themePicker').value = savedTheme;
+  }
+
+  if(savedLogo){
+    const img = document.getElementById('topLogo');
+    const wrap = document.getElementById('topLogoWrap');
+
+    img.src = savedLogo;
+    wrap.style.display = 'block';
+  }
+}
+
+
+loadSavedBranding();
+fetchRates();
+renderBrandTabs();
+switchBrand(activeBrandId);
+
+document.getElementById('newBrandModal').addEventListener('click',function(e){
+  if(e.target===this)closeModal();
+});
+document.getElementById('newBrandName').addEventListener('keydown',function(e){
+  if(e.key==='Enter')confirmNewBrand();
+});
+</script>
+</body>
+</html>
