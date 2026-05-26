@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<!-- saved from url=(0064)file:///C:/Users/comet/Downloads/Gemini/gemini-code-XCoffee.html -->
+<html lang="en" style="--primary: #CC3322;"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>F&amp;B Kiosk ROI Engine</title>
+  <style>
+    :root {
+      --primary: #CC3322; 
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --success: #16a34a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 210px; font-size: 14px; }
+
+    /* Mobile Dynamic Top Bar */
+    .top-bar { background: var(--primary); color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; transition: background 0.3s ease; min-height: 56px; }
+    .brand-logo-area { display: flex; align-items: center; gap: 12px; }
+    .top-bar h1 { font-size: 15px; font-weight: 700; color: white; }
+    .top-bar p { font-size: 11px; color: rgba(255,255,255,0.8); }
+
+    .utility-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* Guaranteed Round Cross-Platform Custom Color Picker Wrapper */
+    .round-color-picker {
+      display: inline-block;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid white;
+      background: var(--primary);
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+      position: relative;
+    }
+    .round-color-picker input[type="color"] {
+      position: absolute;
+      top: -10px;
+      left: -10px;
+      width: 48px;
+      height: 48px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      -webkit-appearance: none;
+    }
+
+    /* Sticky Brand Name & Robotic Version Context Sub-Header */
+    .sticky-context-bar { position: sticky; top: 56px; background: #1e293b; color: #f1f5f9; padding: 10px 16px; z-index: 95; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .sticky-context-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 48%; }
+
+    /* Swipeable Carousel Wrapper Container & Navigation Buttons */
+    .carousel-wrapper { position: relative; display: flex; align-items: center; width: 100%; gap: 4px; min-width: 0; }
+    .scroll-container-fluid { flex: 1; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; min-width: 0; }
+    .scroll-container-fluid::-webkit-scrollbar { display: none; }
+
+    .nav-arrow { width: 28px; height: 28px; background: rgba(255, 255, 255, 0.9); color: #0f172a; border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: bold; cursor: pointer; z-index: 10; box-shadow: 0 1px 3px rgba(0,0,0,0.1); user-select: none; flex-shrink: 0; }
+    .nav-arrow:hover { background: #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+
+    /* Horizontal Workspace Bar */
+    .workspace-carousel { display: flex; gap: 8px; padding: 6px 0; width: max-content; }
+    .tab-pill { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.9); padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; border: none; display: flex; align-items: center; gap: 6px; }
+    .tab-pill.active { background: var(--surface); color: #0f172a; }
+    .tab-pill-del { background: transparent; border: none; color: inherit; font-size: 14px; margin-left: 4px; padding: 0 2px; cursor: pointer; }
+
+    /* Main Container Frame */
+    .app-body { padding: 16px; max-width: 600px; margin: 0 auto; width: 100%; overflow: hidden; }
+
+    /* Empty Slate Container Layout */
+    .empty-state-card { background: var(--surface); border-radius: var(--radius); padding: 40px 20px; text-align: center; border: 2px dashed var(--border); margin-top: 20px; }
+    .empty-state-card h2 { font-size: 16px; margin-bottom: 8px; color: var(--text); font-weight: 700; }
+    .empty-state-card p { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5; }
+
+    /* Collapsible Cards Form System */
+    .accordion-card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 12px; overflow: hidden; min-width: 0; }
+    .accordion-header { padding: 16px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); background: #fafafa; cursor: pointer; }
+    .accordion-header::after { content: '▾'; font-size: 14px; transition: transform 0.2s; }
+    .accordion-card.closed .accordion-header::after { transform: rotate(-90deg); }
+    .accordion-content { padding: 16px; display: block; overflow: hidden; }
+    .accordion-card.closed .accordion-content { display: none; }
+
+    /* Input Element Structural Pairs */
+    .form-row { margin-bottom: 14px; }
+    .form-row label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: #475569; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .mobile-input { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 15px; background: #f8fafc; color: var(--text); -webkit-appearance: none; }
+    .mobile-input:focus { outline: none; border-color: var(--primary); background: var(--surface); }
+    .input-suffix { position: absolute; right: 14px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
+
+    .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stepper { display: flex; border: 1px solid var(--border); border-radius: 10px; background: #f8fafc; height: 47px; }
+    .stepper button { flex: 1; border: none; background: transparent; font-size: 20px; font-weight: 400; color: var(--text); cursor: pointer; }
+    .stepper span { display: flex; align-items: center; justify-content: center; width: 40px; font-weight: 700; font-size: 14px; }
+
+    /* Hardware Variant Carousel Track styling */
+    .ver-pill-row { display: flex; gap: 8px; padding: 4px 0; width: max-content; }
+    .ver-pill { background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .ver-pill.active { background: #0f172a; color: white; border-color: #0f172a; }
+
+    /* Operational List Cost Items */
+    .dynamic-list-item { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
+    .btn-delete-item { width: 44px; height: 44px; background: #fef2f2; border: none; border-radius: 10px; color: #ef4444; font-size: 16px; display: flex; align-items: center; justify-content: center; shrink: 0; cursor: pointer; }
+    .inline-add-form { display: flex; gap: 6px; margin-top: 12px; background: #f8fafc; padding: 8px; border-radius: 10px; align-items: center; }
+
+    /* Horizontal Volume Scenarios Grid */
+    .scenarios-scroll-track { display: flex; gap: 12px; padding: 4px 0 12px 0; width: max-content; }
+    .scenario-card { width: 280px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05); flex-shrink: 0; }
+    .scenario-card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
+    
+    .metric-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; }
+    .metric-row.sub { color: var(--text-muted); padding-left: 8px; border-left: 2px solid var(--border); }
+    .metric-row.highlight { font-weight: 700; border-top: 1px dashed var(--border); margin-top: 6px; padding-top: 10px; font-size: 14px; }
+    .metric-row.roi-highlight { font-weight: 800; font-size: 15px; color: var(--success); background: #f0fdf4; padding: 8px; border-radius: 8px; margin-top: 4px; }
+
+    /* Fixed App Dashboard Summary Card HUD */
+    .sticky-bottom-summary { position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a; color: white; border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 16px; box-shadow: 0 -10px 25px -5px rgba(0,0,0,0.2); z-index: 90; }
+    .bottom-tabs-header { display: flex; overflow-x: auto; gap: 6px; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; scrollbar-width: none; }
+    .bottom-tab-select { background: transparent; border: none; color: rgba(255,255,255,0.6); padding: 4px 12px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .bottom-tab-select.active { color: white; border-bottom: 2px solid var(--primary); }
+    
+    .summary-kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .kpi-block { display: flex; flex-direction: column; }
+    .kpi-block span { font-size: 11px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+    .kpi-block var { font-size: 20px; font-weight: 800; font-style: normal; }
+    .kpi-block var.green { color: #4ade80; }
+
+    /* Framework Action Buttons */
+    .btn-block { width: 100%; background: var(--primary); color: white; border: none; border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-excel { background: #16a34a; color: white; border: none; border-radius: 10px; padding: 12px 14px; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 16px; width: 100%; cursor: pointer; }
+
+    /* Toggle Switches controls */
+    .switch-item { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; }
+    .switch-lbl { font-size: 13px; font-weight: 500; }
+    .switch-btn { position: relative; width: 44px; height: 24px; background: #cbd5e1; border-radius: 12px; appearance: none; outline: none; transition: background 0.2s; cursor: pointer; }
+    .switch-btn:checked { background: var(--primary); }
+    .switch-btn::before { content: ''; position: absolute; width: 20px; height: 20px; border-radius: 50%; background: white; top: 2px; left: 2px; transition: transform 0.2s; }
+    .switch-btn:checked::before { transform: translateX(20px); }
+
+    /* Action sheets modal overlays popup markup */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 200; align-items: flex-end; }
+    .modal-overlay.show { display: flex; }
+    .modal-sheet { background: var(--surface); border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 24px; width: 100%; box-shadow: 0 -10px 25px rgba(0,0,0,0.1); }
+    .modal-sheet h3 { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+    
+    .empty-section-notice { padding: 16px; text-align: center; background: #f8fafc; color: var(--text-muted); border-radius: 10px; font-size: 13px; border: 1px dashed var(--border); }
+  </style>
+</head>
+<body>
+
+  <header class="top-bar" id="appHeader" style="background-color: rgb(204, 51, 34);">
+    <div class="brand-logo-area">
+      <div>
+        <h1>ROI Engine</h1>
+        <p id="rateBadge">⚠️ Pricing Internal</p>
+      </div>
+    </div>
+    <div class="utility-actions">
+      <label class="round-color-picker">
+        <input type="color" id="themePicker" value="#CC3322" onchange="changeTheme(this.value)">
+      </label>
+    </div>
+  </header>
+
+  <div class="sticky-context-bar" id="stickyContextBar" style="display: flex;">
+    <span id="stickyBrandName">Brand: XCoffee</span>
+    <span id="stickyVersionName">Version: V2</span>
+  </div>
+
+  <div class="carousel-wrapper" style="background: #0f172a; padding: 4px 8px;">
+    <button class="nav-arrow" onclick="scrollCarousel(&#39;brandTabsScroll&#39;, -180)">‹</button>
+    <div class="scroll-container-fluid" id="brandTabsScroll">
+      <nav class="workspace-carousel" id="brandTabs"><button class="tab-pill active">
+          <span onclick="switchBrand(1)">XCoffee</span>
+          <span class="tab-pill-del" onclick="event.stopPropagation();deleteBrand(1)">✕</span>
+        </button><button class="tab-pill" style="background: rgba(255, 255, 255, 0.1); border: 1px dashed rgba(255, 255, 255, 0.3);">+ New Brand</button></nav>
+    </div>
+    <button class="nav-arrow" onclick="scrollCarousel(&#39;brandTabsScroll&#39;, 180)">›</button>
+  </div>
+
+  <main class="app-body">
+    
+    <div id="emptyStateContainer" class="empty-state-card" style="display: none;">
+      <div style="font-size: 40px; margin-bottom: 12px;">📊</div>
+      <h2>No Active Brand Profile</h2>
+      <p>Initialize an empty custom brand workspace layout to define pricing margins, robotic system CapEx, operational OpEx, and volume runways.</p>
+      <button class="btn-block" onclick="openModal(&#39;newBrandModal&#39;)" style="max-width: 260px; margin: 0 auto;">+ Create Brand Workspace</button>
+    </div>
+
+    <div id="mainWorkspaceContent" style="display: block;">
+      
+      <fieldset class="accordion-card">
+        <legend class="accordion-header" onclick="toggleAccordion(this)">System Configurations</legend>
+        <div class="accordion-content">
+          <div class="split-grid form-row">
+            <div>
+              <label>Currency Select</label>
+              <select class="mobile-input" id="currencySelect" onchange="onCurrencyChange()">
+                <option value="MYR">🇲🇾 MYR</option>
+                <option value="SGD">🇸🇬 SGD</option>
+                <option value="USD">🇺🇸 USD</option>
+                <option value="EUR">🇪🇺 EUR</option>
+                <option value="IDR">🇮🇩 IDR</option>
+                <option value="CNY">🇨🇳 CNY</option>
+              </select>
+            </div>
+            <div>
+              <label>Decimals Format</label>
+              <div class="stepper">
+                <button onclick="changeDecimals(-1)">−</button>
+                <span id="decVal">2</span>
+                <button onclick="changeDecimals(1)">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="switch-item" id="convertToggleRow" style="display: flex;">
+            <div style="padding-right:12px;">
+              <p class="switch-lbl">Cross-convert metrics to MYR</p>
+              <p id="convRateLabel" style="font-size: 11px; color:var(--text-muted)">Peg: 1 SGD = RM 3.450</p>
+            </div>
+            <input type="checkbox" class="switch-btn" id="showMyrConvert" onchange="saveMyrToggle();recalc()">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="accordion-card">
+        <legend class="accordion-header" onclick="toggleAccordion(this)">Yield &amp; Margins</legend>
+        <div class="accordion-content">
+          <div class="form-row">
+            <label>Target Retail Unit Selling Price</label>
+            <div class="input-wrap">
+              <input class="mobile-input" type="number" id="pricePerCup" value="0" step="0.10" onchange="saveBrandField(&#39;pricePerCup&#39;,this.value);recalc()">
+              <span class="input-suffix" id="currLabel">SGD</span>
+            </div>
+          </div>
+          <div class="form-row">
+            <label>Raw Ingredient COGS Contribution</label>
+            <div class="input-wrap">
+              <input class="mobile-input" type="number" id="rawMaterial" value="0" step="1" onchange="saveBrandField(&#39;rawMaterial&#39;,this.value);recalc()">
+              <span class="input-suffix">%</span>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="accordion-card">
+        <legend class="accordion-header" onclick="toggleAccordion(this)">Robotic Versions</legend>
+        <div class="accordion-content">
+          <p style="font-size:11px; color:var(--text-muted); margin-bottom:6px; font-weight:500; text-transform:uppercase;">Hardware Catalog (Swipe Horizon ↔)</p>
+          
+          <div class="carousel-wrapper">
+            <button class="nav-arrow" onclick="scrollCarousel(&#39;versionTabsScroll&#39;, -150)">‹</button>
+            <div class="scroll-container-fluid" id="versionTabsScroll">
+              <div class="ver-pill-row" id="versionTabs"><div class="ver-pill active">
+          <span onclick="switchVer(1)">V2</span>
+          <span style="margin-left:6px; opacity:0.5; padding: 2px;" onclick="event.stopPropagation();deleteVer(1)">✕</span>
+        </div></div>
+            </div>
+            <button class="nav-arrow" onclick="scrollCarousel(&#39;versionTabsScroll&#39;, 150)">›</button>
+          </div>
+          <div id="noVersionsNotice" class="empty-section-notice" style="display: none; margin-bottom: 12px;">No versions added. Tap below to create a machine SKU.</div>
+          
+          <div class="form-row" style="margin-top:10px;">
+            <label>Acquisition Initial Cost (CapEx)</label>
+            <div class="input-wrap">
+              <input class="mobile-input" type="number" id="initialInvestment" value="0" onchange="saveInvestment()">
+              <span class="input-suffix" id="currLabel2">SGD</span>
+            </div>
+          </div>
+          <button class="btn-outline" style="width:100%; margin-top:4px;" onclick="addVer()">+ Add Robotic Version</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="accordion-card">
+        <legend class="accordion-header" onclick="toggleAccordion(this)">Fixed Operational Costs (OpEx)</legend>
+        <div class="accordion-content">
+          <div id="monthlyCosts"><div class="dynamic-list-item">
+          <div class="input-wrap" style="flex:2; min-width:80px;">
+            <input class="mobile-input" type="text" value="Rental" readonly="" style="border:none; padding-left:4px; background:transparent;">
+          </div>
+          <div class="input-wrap" style="flex:1.5; min-width:135px; display:flex; gap:4px;">
+            <div style="position:relative; flex:1;">
+              <input class="mobile-input" type="number" value="300" oninput="updateCost(1,this.value)" style="padding-right:26px;">
+              <span class="input-suffix" style="right:6px; font-size:11px;">SGD</span>
+            </div>
+            <select class="mobile-input" style="width:50px; padding:4px; font-size:11px; text-align:center; shrink:0;" onchange="updateCostModel(1, this.value)">
+              <option value="amt" selected="">SGD</option>
+              <option value="pct">%</option>
+            </select>
+          </div>
+          <button class="btn-delete-item" onclick="deleteCost(1)" style="shrink:0;">🗑</button>
+        </div></div>
+          
+          <div class="inline-add-form">
+            <input type="text" class="mobile-input" id="newCostLabel" placeholder="Item Name (e.g. Rent)" style="flex:2; padding:8px 10px; font-size:13px; min-width:90px;">
+            <input type="number" class="mobile-input" id="newCostValue" placeholder="Amt" style="max-width:70px; flex:1; padding:8px 10px; font-size:13px; min-width:50px;">
+            
+            <select id="newCostType" class="mobile-input" style="max-width:65px; flex:1; padding:8px 4px; font-size:13px; min-width:55px; text-align:center;">
+              <option value="amt" id="newCostTypeAmtOption">SGD</option>
+              <option value="pct">%</option>
+            </select>
+            
+            <button class="btn-outline" onclick="addCost()" style="padding:10px 14px; background:#0f172a; color:white; border:none; shrink:0; border-radius:10px; font-size:13px;">+ Add</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin: 16px 0 8px 0;">
+        <h2 style="font-size:13px; text-transform:uppercase; font-weight:700; color:var(--text-muted)">Volume Runway Scenarios</h2>
+        <button class="btn-outline" style="padding:4px 10px; font-size:11px;" onclick="openScenarioModal()">+ Add View</button>
+      </div>
+      
+      <div class="carousel-wrapper">
+        <button class="nav-arrow" onclick="scrollCarousel(&#39;mobileScenariosDeck&#39;, -250)">‹</button>
+        <div class="scroll-container-fluid" id="mobileScenariosDeck">
+          <div class="scenarios-scroll-track" id="scenariosRenderTrack"><div class="scenario-card">
+          <div class="scenario-card-header">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <input type="number" value="30" onchange="updateScenarioVolume(0,this.value)" style="width:55px; font-weight:800; font-size:14px; border:1px solid var(--border); text-align:center; border-radius:4px; padding:2px;">
+              <span style="font-size:12px; font-weight:600; color:var(--text-muted);">Units/Day Run</span>
+            </div>
+            <span style="color:#ef4444; font-size:12px; cursor:pointer;" onclick="removeScenario(0)">Remove</span>
+          </div>
+          <div class="metric-row"><span>Mo. Volume Capacity</span><strong>900 Vol</strong></div>
+          <div class="metric-row"><span>Gross Target Yield</span><strong>S$ 3,150.00</strong></div>
+          <div class="metric-row sub"><span>Ingredient COGS (35%)</span><span>-S$ 1,102.50</span></div>
+          <div class="metric-row sub"><span>Operating OpEx</span><span>-S$ 300.00</span></div>
+          <div class="metric-row highlight"><span>Net Profit / Month</span><strong>S$ 1,747.50</strong></div>
+          <div class="metric-row roi-highlight"><span>Payback Horizon</span><strong>13.56 Months</strong></div>
+          
+          
+        </div><div class="scenario-card">
+          <div class="scenario-card-header">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <input type="number" value="50" onchange="updateScenarioVolume(1,this.value)" style="width:55px; font-weight:800; font-size:14px; border:1px solid var(--border); text-align:center; border-radius:4px; padding:2px;">
+              <span style="font-size:12px; font-weight:600; color:var(--text-muted);">Units/Day Run</span>
+            </div>
+            <span style="color:#ef4444; font-size:12px; cursor:pointer;" onclick="removeScenario(1)">Remove</span>
+          </div>
+          <div class="metric-row"><span>Mo. Volume Capacity</span><strong>1,500 Vol</strong></div>
+          <div class="metric-row"><span>Gross Target Yield</span><strong>S$ 5,250.00</strong></div>
+          <div class="metric-row sub"><span>Ingredient COGS (35%)</span><span>-S$ 1,837.50</span></div>
+          <div class="metric-row sub"><span>Operating OpEx</span><span>-S$ 300.00</span></div>
+          <div class="metric-row highlight"><span>Net Profit / Month</span><strong>S$ 3,112.50</strong></div>
+          <div class="metric-row roi-highlight"><span>Payback Horizon</span><strong>7.61 Months</strong></div>
+          
+          
+        </div><div class="scenario-card">
+          <div class="scenario-card-header">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <input type="number" value="80" onchange="updateScenarioVolume(2,this.value)" style="width:55px; font-weight:800; font-size:14px; border:1px solid var(--border); text-align:center; border-radius:4px; padding:2px;">
+              <span style="font-size:12px; font-weight:600; color:var(--text-muted);">Units/Day Run</span>
+            </div>
+            <span style="color:#ef4444; font-size:12px; cursor:pointer;" onclick="removeScenario(2)">Remove</span>
+          </div>
+          <div class="metric-row"><span>Mo. Volume Capacity</span><strong>2,400 Vol</strong></div>
+          <div class="metric-row"><span>Gross Target Yield</span><strong>S$ 8,400.00</strong></div>
+          <div class="metric-row sub"><span>Ingredient COGS (35%)</span><span>-S$ 2,940.00</span></div>
+          <div class="metric-row sub"><span>Operating OpEx</span><span>-S$ 300.00</span></div>
+          <div class="metric-row highlight"><span>Net Profit / Month</span><strong>S$ 5,160.00</strong></div>
+          <div class="metric-row roi-highlight"><span>Payback Horizon</span><strong>4.59 Months</strong></div>
+          
+          
+        </div><div class="scenario-card">
+          <div class="scenario-card-header">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <input type="number" value="100" onchange="updateScenarioVolume(3,this.value)" style="width:55px; font-weight:800; font-size:14px; border:1px solid var(--border); text-align:center; border-radius:4px; padding:2px;">
+              <span style="font-size:12px; font-weight:600; color:var(--text-muted);">Units/Day Run</span>
+            </div>
+            <span style="color:#ef4444; font-size:12px; cursor:pointer;" onclick="removeScenario(3)">Remove</span>
+          </div>
+          <div class="metric-row"><span>Mo. Volume Capacity</span><strong>3,000 Vol</strong></div>
+          <div class="metric-row"><span>Gross Target Yield</span><strong>S$ 10,500.00</strong></div>
+          <div class="metric-row sub"><span>Ingredient COGS (35%)</span><span>-S$ 3,675.00</span></div>
+          <div class="metric-row sub"><span>Operating OpEx</span><span>-S$ 300.00</span></div>
+          <div class="metric-row highlight"><span>Net Profit / Month</span><strong>S$ 6,525.00</strong></div>
+          <div class="metric-row roi-highlight"><span>Payback Horizon</span><strong>3.63 Months</strong></div>
+          
+          
+        </div><div class="scenario-card">
+          <div class="scenario-card-header">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <input type="number" value="150" onchange="updateScenarioVolume(4,this.value)" style="width:55px; font-weight:800; font-size:14px; border:1px solid var(--border); text-align:center; border-radius:4px; padding:2px;">
+              <span style="font-size:12px; font-weight:600; color:var(--text-muted);">Units/Day Run</span>
+            </div>
+            <span style="color:#ef4444; font-size:12px; cursor:pointer;" onclick="removeScenario(4)">Remove</span>
+          </div>
+          <div class="metric-row"><span>Mo. Volume Capacity</span><strong>4,500 Vol</strong></div>
+          <div class="metric-row"><span>Gross Target Yield</span><strong>S$ 15,750.00</strong></div>
+          <div class="metric-row sub"><span>Ingredient COGS (35%)</span><span>-S$ 5,512.50</span></div>
+          <div class="metric-row sub"><span>Operating OpEx</span><span>-S$ 300.00</span></div>
+          <div class="metric-row highlight"><span>Net Profit / Month</span><strong>S$ 9,937.50</strong></div>
+          <div class="metric-row roi-highlight"><span>Payback Horizon</span><strong>2.38 Months</strong></div>
+          
+          
+        </div></div>
+        </div>
+        <button class="nav-arrow" onclick="scrollCarousel(&#39;mobileScenariosDeck&#39;, 250)">›</button>
+      </div>
+
+      <button class="btn-excel" onclick="exportToExcel()">
+        <svg style="width:16px; height:16px;" fill="currentColor" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"></path></svg>
+        Export Financial Matrix to Excel (.CSV)
+      </button>
+
+    </div>
+  </main>
+
+  <footer class="sticky-bottom-summary" id="bottomHUD" style="display: block;">
+    <div class="bottom-tabs-header" id="mobileScenarioTabs"><button class="bottom-tab-select">30/d</button><button class="bottom-tab-select">50/d</button><button class="bottom-tab-select">80/d</button><button class="bottom-tab-select">100/d</button><button class="bottom-tab-select active">150/d</button></div>
+    <div class="summary-kpi-grid">
+      <div class="kpi-block">
+        <span>Est Net Profit / Mo</span>
+        <var class="green" id="kpiNetProfit">S$ 9,937.50</var>
+      </div>
+      <div class="kpi-block">
+        <span>Payback Horizon</span>
+        <var id="kpiPayback">2.38 Months</var>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal-overlay" id="newBrandModal">
+    <div class="modal-sheet">
+      <h3>Initialize Brand Workspace Profile</h3>
+      <input type="text" class="mobile-input" id="newBrandName" placeholder="Brand name (e.g. iJUICE)" maxlength="20">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px;">
+        <button class="btn-outline" onclick="closeModal(&#39;newBrandModal&#39;)">Cancel</button>
+        <button class="btn-block" onclick="confirmNewBrand()">Create Workspace</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="addScenarioModal">
+    <div class="modal-sheet">
+      <h3>Add Volume Scale View</h3>
+      <label style="display:block; font-size:12px; margin-bottom:6px; font-weight:600; color:#475569;">Target Estimated Units Sold / Day</label>
+      <input type="number" class="mobile-input" id="newScenarioVolumeInput" placeholder="Enter daily unit count (e.g. 80)" pattern="\d*">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px;">
+        <button class="btn-outline" onclick="closeModal(&#39;addScenarioModal&#39;)">Cancel</button>
+        <button class="btn-block" onclick="confirmScenarioVolume()">Insert &amp; Auto-Sort</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CURRENCIES = {
+      MYR:{symbol:'RM'}, SGD:{symbol:'S$'}, USD:{symbol:'$'}, EUR:{symbol:'€'}, IDR:{symbol:'Rp'}, CNY:{symbol:'¥'}
+    };
+    const FALLBACK_TO_MYR = {MYR:1,SGD:3.45,USD:4.70,EUR:5.10,IDR:0.00030,CNY:0.65};
+    
+    let liveRates = {};
+    let ratesLoaded = false;
+    let decimals = 2;
+    let activeBrandId = null;
+    let nextBrandId = 1;
+    let selectedActiveScenarioIdx = 0;
+    let brands = []; 
+
+    function activeBrand(){return brands.find(b=>b.id===activeBrandId);}
+    function activeVer(b){return b ? b.versions.find(v=>v.id===b.activeVersionId) : null;}
+
+    function toggleAccordion(header) { header.parentElement.classList.toggle('closed'); }
+
+    function scrollCarousel(elementId, amount) {
+      const el = document.getElementById(elementId);
+      if (el) el.scrollBy({ left: amount, behavior: 'smooth' });
+    }
+
+    async function fetchRates(){
+      try{
+        const resp = await fetch('https://api.frankfurter.app/latest?from=MYR&to=SGD,USD,EUR,IDR,CNY');
+        if(!resp.ok) throw new Error();
+        const data = await resp.json();
+        liveRates = {MYR:1};
+        Object.entries(data.rates).forEach(([k,v])=>{liveRates[k]=1/v;});
+        ratesLoaded = true;
+        document.getElementById('rateBadge').textContent = '🌍 Live Exchange Linked';
+      } catch(e){
+        ratesLoaded = false;
+        document.getElementById('rateBadge').textContent = '⚠️ Pricing Internal';
+      }
+      recalc();
+    }
+
+    function getRateToMYR(currency){ return (ratesLoaded && liveRates[currency]) ? liveRates[currency] : (FALLBACK_TO_MYR[currency]||1); }
+
+    function fmt(n, currency){
+      const sym = CURRENCIES[currency]?.symbol || currency;
+      if(currency==='IDR') return sym+' '+Math.round(n).toLocaleString();
+      return sym+' '+n.toFixed(decimals).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+    }
+    function fmtMYR(n){return 'RM '+n.toFixed(decimals).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+
+    function renderBrandTabs(){
+      const wrap = document.getElementById('brandTabs');
+      wrap.innerHTML='';
+      
+      brands.forEach(b=>{
+        const tab = document.createElement('button');
+        tab.className='tab-pill'+(b.id===activeBrandId?' active':'');
+        tab.innerHTML=`
+          <span onclick="switchBrand(${b.id})">${b.name}</span>
+          <span class="tab-pill-del" onclick="event.stopPropagation();deleteBrand(${b.id})">✕</span>
+        `;
+        wrap.appendChild(tab);
+      });
+      
+      const addBtn=document.createElement('button');
+      addBtn.className='tab-pill';
+      addBtn.style.background='rgba(255,255,255,0.1)';
+      addBtn.style.border='1px dashed rgba(255,255,255,0.3)';
+      addBtn.textContent='+ New Brand';
+      addBtn.onclick=()=>openModal('newBrandModal');
+      wrap.appendChild(addBtn);
+    }
+
+    function switchBrand(id){
+      activeBrandId=id;
+      selectedActiveScenarioIdx = 0;
+      loadBrandUI();
+      renderBrandTabs();
+      renderVerTabs();
+      renderCosts();
+      recalc();
+    }
+
+    function openModal(modalId){
+      document.getElementById(modalId).classList.add('show');
+      if(modalId==='newBrandModal') document.getElementById('newBrandName').focus();
+      if(modalId==='addScenarioModal') document.getElementById('newScenarioVolumeInput').focus();
+    }
+    function closeModal(modalId){
+      document.getElementById(modalId).classList.remove('show');
+      if(modalId==='newBrandModal') document.getElementById('newBrandName').value='';
+      if(modalId==='addScenarioModal') document.getElementById('newScenarioVolumeInput').value='';
+    }
+
+    function confirmNewBrand(){
+      const name=document.getElementById('newBrandName').value.trim();
+      if(!name)return;
+      const newBrand={
+        id:nextBrandId++, name, currency:'MYR', showMyrConvert:false,
+        pricePerCup:0, rawMaterial:0, activeVersionId:null, nextVersionId:1,
+        versions:[], nextCostId:1, monthlyCosts:[], scenarios:[]
+      };
+      brands.push(newBrand);
+      closeModal('newBrandModal');
+      switchBrand(newBrand.id);
+    }
+
+    function deleteBrand(id){
+      brands=brands.filter(b=>b.id!==id);
+      if(activeBrandId===id) activeBrandId=brands.length > 0 ? brands[0].id : null;
+      if(activeBrandId) switchBrand(activeBrandId); else recalc();
+      renderBrandTabs();
+    }
+
+    function loadBrandUI(){
+      const b=activeBrand();
+      if(!b) return;
+      document.getElementById('pricePerCup').value=b.pricePerCup;
+      document.getElementById('rawMaterial').value=b.rawMaterial;
+      document.getElementById('currencySelect').value=b.currency;
+      document.getElementById('showMyrConvert').checked=b.showMyrConvert;
+      updateCurrencyLabels();
+    }
+
+    function saveBrandField(field,val){
+      const b=activeBrand();
+      if(b) b[field]=parseFloat(val)||0;
+    }
+
+    function onCurrencyChange(){
+      const b=activeBrand();
+      if(b){
+        b.currency=document.getElementById('currencySelect').value;
+        updateCurrencyLabels();
+        renderVerTabs();
+        renderCosts();
+        recalc();
+      }
+    }
+
+    function saveMyrToggle(){ const b = activeBrand(); if(b) b.showMyrConvert = document.getElementById('showMyrConvert').checked; }
+
+    function updateCurrencyLabels(){
+      const b=activeBrand();
+      const cur=b?b.currency:'MYR';
+      document.getElementById('currLabel').textContent=cur;
+      document.getElementById('currLabel2').textContent=cur;
+      document.getElementById('convertToggleRow').style.display=cur==='MYR'?'none':'flex';
+      
+      const opt = document.getElementById('newCostTypeAmtOption');
+      if(opt) opt.textContent = cur;
+    }
+
+    function renderVerTabs(){
+      const b=activeBrand();
+      const wrap=document.getElementById('versionTabs');
+      const notice=document.getElementById('noVersionsNotice');
+      wrap.innerHTML='';
+      
+      if(!b.versions || b.versions.length === 0){
+        notice.style.display = 'block';
+        document.getElementById('initialInvestment').value = 0;
+        return;
+      }
+      notice.style.display = 'none';
+
+      b.versions.forEach(v=>{
+        const tab=document.createElement('div');
+        tab.className='ver-pill'+(v.id===b.activeVersionId?' active':'');
+        tab.innerHTML=`
+          <span onclick="switchVer(${v.id})">${v.name || 'Unnamed SKU'}</span>
+          <span style="margin-left:6px; opacity:0.5; padding: 2px;" onclick="event.stopPropagation();deleteVer(${v.id})">✕</span>
+        `;
+        wrap.appendChild(tab);
+      });
+      const av=activeVer(b);
+      document.getElementById('initialInvestment').value=av?av.investment:0;
+    }
+
+    function switchVer(id){
+      const b=activeBrand(); b.activeVersionId=id;
+      const v=activeVer(b);
+      document.getElementById('initialInvestment').value=v?v.investment:0;
+      renderVerTabs(); recalc();
+    }
+
+    function addVer(){
+      const b=activeBrand(); if(!b) return;
+      const name = prompt("Enter Custom Robotic Version Name:", "Robotic Alpha V1");
+      if(!name) return;
+      const newVer = {id:b.nextVersionId++, name:name, investment:0};
+      b.versions.push(newVer);
+      b.activeVersionId = newVer.id;
+      switchVer(newVer.id);
+    }
+
+    function deleteVer(id){
+      const b=activeBrand(); if(!b) return;
+      b.versions=b.versions.filter(v=>v.id!==id);
+      if(b.activeVersionId===id) b.activeVersionId=b.versions.length>0 ? b.versions[0].id : null;
+      renderVerTabs(); switchVer(b.activeVersionId);
+    }
+
+    function saveInvestment(){
+      const b = activeBrand();
+      const v = activeVer(b);
+      if(v){
+        v.investment = parseFloat(document.getElementById('initialInvestment').value) || 0;
+        recalc();
+      }
+    }
+
+    function renderCosts(){
+      const b=activeBrand(); const container=document.getElementById('monthlyCosts');
+      container.innerHTML='';
+      if(!b) return;
+      b.monthlyCosts.forEach(cost=>{
+        const row=document.createElement('div');
+        row.className='dynamic-list-item';
+        const displaySuffix = cost.type === 'pct' ? '%' : b.currency;
+        row.innerHTML=`
+          <div class="input-wrap" style="flex:2; min-width:80px;">
+            <input class="mobile-input" type="text" value="${cost.label}" readonly style="border:none; padding-left:4px; background:transparent;">
+          </div>
+          <div class="input-wrap" style="flex:1.5; min-width:135px; display:flex; gap:4px;">
+            <div style="position:relative; flex:1;">
+              <input class="mobile-input" type="number" value="${cost.value}" oninput="updateCost(${cost.id},this.value)" style="padding-right:26px;">
+              <span class="input-suffix" style="right:6px; font-size:11px;">${displaySuffix}</span>
+            </div>
+            <select class="mobile-input" style="width:50px; padding:4px; font-size:11px; text-align:center; shrink:0;" onchange="updateCostModel(${cost.id}, this.value)">
+              <option value="amt" ${cost.type==='amt'?'selected':''}>${b.currency}</option>
+              <option value="pct" ${cost.type==='pct'?'selected':''}>%</option>
+            </select>
+          </div>
+          <button class="btn-delete-item" onclick="deleteCost(${cost.id})" style="shrink:0;">&#128465;</button>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function updateCost(id,val){ const b=activeBrand(); const c=b.monthlyCosts.find(c=>c.id===id); if(c){c.value=parseFloat(val)||0;recalc();} }
+    function updateCostModel(id,type){ const b=activeBrand(); const c=b.monthlyCosts.find(c=>c.id===id); if(c){c.type=type; renderCosts(); recalc();} }
+    function deleteCost(id){ const b=activeBrand(); b.monthlyCosts=b.monthlyCosts.filter(c=>c.id!==id); renderCosts(); recalc(); }
+    
+    function addCost(){
+      const b=activeBrand(); if(!b) return;
+      const label=document.getElementById('newCostLabel').value.trim();
+      const value=parseFloat(document.getElementById('newCostValue').value)||0;
+      const type=document.getElementById('newCostType').value || 'amt';
+      if(!label)return;
+      b.monthlyCosts.push({id:b.nextCostId++,label,value,type});
+      document.getElementById('newCostLabel').value='';
+      document.getElementById('newCostValue').value='';
+      renderCosts(); recalc();
+    }
+
+    function openScenarioModal(){ const b = activeBrand(); if(!b){ alert("Create a brand workspace first."); return; } openModal('addScenarioModal'); }
+
+    function confirmScenarioVolume(){
+      const b = activeBrand(); if(!b) return;
+      const val = parseFloat(document.getElementById('newScenarioVolumeInput').value);
+      if(isNaN(val) || val <= 0) return;
+      
+      b.scenarios.push(val);
+      b.scenarios.sort((a,b)=> a - b); 
+      
+      selectedActiveScenarioIdx = b.scenarios.indexOf(val);
+      closeModal('addScenarioModal');
+      recalc();
+    }
+
+    function removeScenario(idx){
+      const b=activeBrand(); if(b.scenarios.length<=1){ b.scenarios=[]; selectedActiveScenarioIdx=0; } else { b.scenarios.splice(idx,1); selectedActiveScenarioIdx=0; }
+      recalc();
+    }
+    function updateScenarioVolume(idx, val){
+      const b=activeBrand(); if(!b) return;
+      b.scenarios[idx] = parseFloat(val)||0;
+      b.scenarios.sort((a,b)=> a - b);
+      selectedActiveScenarioIdx = 0;
+      recalc();
+    }
+
+    function changeDecimals(delta){
+      decimals=Math.max(0,Math.min(3,decimals+delta));
+      document.getElementById('decVal').textContent=decimals;
+      recalc();
+    }
+
+    function selectMobileKpiFocus(idx){ selectedActiveScenarioIdx = idx; recalc(); }
+
+    function changeTheme(color){ 
+      document.documentElement.style.setProperty('--primary', color); 
+      document.getElementById('appHeader').style.backgroundColor = color;
+      localStorage.setItem('themeColor', color); 
+    }
+
+    function recalc(){
+      const mainSection = document.getElementById('mainWorkspaceContent');
+      const emptySection = document.getElementById('emptyStateContainer');
+      const stickyBar = document.getElementById('stickyContextBar');
+      const bottomHUD = document.getElementById('bottomHUD');
+
+      if(brands.length === 0 || !activeBrandId) {
+        mainSection.style.display = 'none';
+        emptySection.style.display = 'block';
+        stickyBar.style.display = 'none';
+        bottomHUD.style.display = 'none';
+        return;
+      }
+
+      mainSection.style.display = 'block';
+      emptySection.style.display = 'none';
+      stickyBar.style.display = 'flex';
+      bottomHUD.style.display = 'block';
+
+      const b=activeBrand();
+      const v=activeVer(b);
+      const cur=b.currency;
+      
+      document.getElementById('stickyBrandName').textContent = `Brand: ${b.name}`;
+      document.getElementById('stickyVersionName').textContent = `Version: ${v ? v.name : 'None Selected'}`;
+
+      const price=parseFloat(document.getElementById('pricePerCup').value)||0;
+      const rawPct=(parseFloat(document.getElementById('rawMaterial').value)||0)/100;
+      const investment=v ? v.investment : 0;
+      const showConvert=cur!=='MYR'&&document.getElementById('showMyrConvert').checked;
+      const rateToMYR=getRateToMYR(cur);
+
+      if(cur!=='MYR') document.getElementById('convRateLabel').textContent = `Peg: 1 ${cur} = RM ${rateToMYR.toFixed(3)}`;
+
+      const track = document.getElementById('scenariosRenderTrack');
+      track.innerHTML = '';
+
+      const hudTabs = document.getElementById('mobileScenarioTabs');
+      hudTabs.innerHTML = '';
+
+      if(b.scenarios.length === 0){
+        track.innerHTML = `<div class="empty-section-notice" style="width: 100%; max-width: 560px;">No sales runway views added. Click '+ Add View' above to build a profile scenario.</div>`;
+        document.getElementById('kpiNetProfit').textContent = '—';
+        document.getElementById('kpiPayback').textContent = '—';
+        return;
+      }
+
+      if(selectedActiveScenarioIdx >= b.scenarios.length) selectedActiveScenarioIdx = 0;
+
+      b.scenarios.forEach((cups, i)=>{
+        const monthlyUnits = cups * 30;
+        const grossRev = price * monthlyUnits;
+        const rawCogs = grossRev * rawPct;
+        
+        // Calculate scenario-dependent operational deductions dynamically
+        let totalOpExDeductions = 0;
+        b.monthlyCosts.forEach(cost => {
+          if (cost.type === 'pct') {
+            totalOpExDeductions += grossRev * ((parseFloat(cost.value) || 0) / 100);
+          } else {
+            totalOpExDeductions += (parseFloat(cost.value) || 0);
+          }
+        });
+
+        const netProfit = grossRev - rawCogs - totalOpExDeductions;
+        const paybackMonths = netProfit > 0 ? (investment / netProfit) : null;
+
+        const card = document.createElement('div');
+        card.className = 'scenario-card';
+        card.innerHTML = `
+          <div class="scenario-card-header">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <input type="number" value="${cups}" onchange="updateScenarioVolume(${i},this.value)" style="width:55px; font-weight:800; font-size:14px; border:1px solid var(--border); text-align:center; border-radius:4px; padding:2px;">
+              <span style="font-size:12px; font-weight:600; color:var(--text-muted);">Units/Day Run</span>
+            </div>
+            <span style="color:#ef4444; font-size:12px; cursor:pointer;" onclick="removeScenario(${i})">Remove</span>
+          </div>
+          <div class="metric-row"><span>Mo. Volume Capacity</span><strong>${Math.round(monthlyUnits).toLocaleString()} Vol</strong></div>
+          <div class="metric-row"><span>Gross Target Yield</span><strong>${fmt(grossRev, cur)}</strong></div>
+          <div class="metric-row sub"><span>Ingredient COGS (${b.rawMaterial}%)</span><span>-${fmt(rawCogs, cur)}</span></div>
+          <div class="metric-row sub"><span>Operating OpEx</span><span>-${fmt(totalOpExDeductions, cur)}</span></div>
+          <div class="metric-row highlight"><span>Net Profit / Month</span><strong>${fmt(netProfit, cur)}</strong></div>
+          <div class="metric-row roi-highlight"><span>Payback Horizon</span><strong>${paybackMonths?paybackMonths.toFixed(decimals)+' Months':'Deficit Cash Flow'}</strong></div>
+          
+          ${showConvert ? `
+            <div class="metric-row" style="margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; color:#0369a1; font-size:11px;">
+              <span>Net Yield Equiv (MYR)</span><strong>${fmtMYR(netProfit * rateToMYR)}</strong>
+            </div>
+          `:''}
+        `;
+        track.appendChild(card);
+
+        const bTab = document.createElement('button');
+        bTab.className = 'bottom-tab-select' + (i===selectedActiveScenarioIdx?' active':'');
+        bTab.textContent = `${cups}/d`;
+        bTab.onclick = () => selectMobileKpiFocus(i);
+        hudTabs.appendChild(bTab);
+
+        if(i === selectedActiveScenarioIdx){
+          document.getElementById('kpiNetProfit').textContent = showConvert ? fmtMYR(netProfit*rateToMYR) : fmt(netProfit, cur);
+          document.getElementById('kpiPayback').textContent = paybackMonths ? paybackMonths.toFixed(decimals) + ' Months' : '—';
+        }
+      });
+    }
+
+    function exportToExcel(){
+      const b = activeBrand(); if(!b) return;
+      const v = activeVer(b);
+
+      let csv = `F&B AUTOMATION ROI FEASIBILITY ENGINE - REPORT EXPORT\n`;
+      csv += `Brand WorkSpace Domain,${b.name}\n`;
+      csv += `Selected Hardware Asset Variant,${v ? v.name : 'N/A'}\n`;
+      csv += `Target Base Output Currency,${b.currency}\n`;
+      csv += `Retail Menu Product Unit Price,${b.pricePerCup}\n`;
+      csv += `Raw Ingredient COGS Bound Rate,${b.rawMaterial}%\n`;
+      csv += `Hardware Acquisition Capital Burden (CapEx),${v ? v.investment : 0}\n\n`;
+
+      if (b.scenarios.length === 0) {
+        csv += `No active volume runaway metrics calculated.\n`;
+      } else {
+        csv += `EVALUATION METRIC SCENARIO RUNS\n`;
+        csv += `Scenario Volume Metrics (Units/Day),` + b.scenarios.map(s => `${s} units/day`).join(',') + `\n`;
+        csv += `Calculated Monthly Production Tranche,` + b.scenarios.map(s => s * 30).join(',') + `\n`;
+        
+        const basePrice = b.pricePerCup;
+        const rawPct = b.rawMaterial / 100;
+        const investment = v ? v.investment : 0;
+
+        csv += `Estimated Monthly Gross Income,` + b.scenarios.map(s => (s*30*basePrice).toFixed(2)).join(',') + `\n`;
+        csv += `Raw Material Total Allocation,` + b.scenarios.map(s => ((s*30*basePrice)*rawPct).toFixed(2)).join(',') + `\n`;
+        
+        b.monthlyCosts.forEach(cost => {
+          csv += `OpEx Line Expense Burden: ${cost.label} (${cost.type === 'pct' ? '%' : b.currency}),` + b.scenarios.map(s => {
+            const grossRev = basePrice * (s * 30);
+            const val = cost.type === 'pct' ? (grossRev * (cost.value / 100)) : cost.value;
+            return val.toFixed(2);
+          }).join(',') + `\n`;
+        });
+        
+        csv += `Total Fixed Operational Cost/Mo,` + b.scenarios.map(s => {
+          const grossRev = basePrice * (s * 30);
+          let totalOp = 0;
+          b.monthlyCosts.forEach(cost => {
+            totalOp += cost.type === 'pct' ? (grossRev * (cost.value / 100)) : cost.value;
+          });
+          return totalOp.toFixed(2);
+        }).join(',') + `\n`;
+        
+        const netProfits = b.scenarios.map(s => {
+          const grossRev = basePrice * (s * 30);
+          let totalOp = 0;
+          b.monthlyCosts.forEach(cost => {
+            totalOp += cost.type === 'pct' ? (grossRev * (cost.value / 100)) : cost.value;
+          });
+          return grossRev - (grossRev * rawPct) - totalOp;
+        });
+        
+        csv += `Net Liquid Take-home Take/Mo,` + netProfits.map(p => p.toFixed(2)).join(',') + `\n`;
+        csv += `Amortization Milestone Horizon (Months),` + netProfits.map(p => p > 0 ? (investment / p).toFixed(1) : 'Deficit').join(',') + `\n`;
+      }
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.setAttribute("download", `${b.name.replace(/\s+/g, '_')}_Financial_ROI_Matrix.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    changeTheme('#CC3322');
+    fetchRates();
+    renderBrandTabs();
+    recalc();
+  </script>
+
+</body></html>
